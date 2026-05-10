@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roblox Key System</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      display: flex;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+      margin: 0;
+    }
+    .box {
+      width: min(520px, 92vw);
+      background: #111827;
+      padding: 24px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+    h1 { margin-top: 0; font-size: 24px; }
+    input, button {
+      width: 100%;
+      padding: 12px 14px;
+      margin-top: 10px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #0b1220;
+      color: #e2e8f0;
+      box-sizing: border-box;
+    }
+    button {
+      background: #2563eb;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    button:hover { background: #1d4ed8; }
+    .result {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #0b1220;
+      border: 1px solid #334155;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .small { opacity: .8; font-size: 13px; margin-top: 8px; }
+    code { color: #93c5fd; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Get Key</h1>
+    <p>Nhập email hoặc tên người dùng để nhận key có hạn 48 giờ.</p>
+
+    <input id="userId" placeholder="Email / User ID" />
+    <button onclick="getKey()">Tạo key</button>
+
+    <div class="result" id="result">Chưa có key.</div>
+    <div class="small">API endpoint: <code>/api/generate-key</code></div>
+  </div>
+
+  <script>
+    async function getKey() {
+      const userId = document.getElementById('userId').value.trim();
+      const result = document.getElementById('result');
+
+      if (!userId) {
+        result.innerText = 'Vui lòng nhập Email / User ID.';
+        return;
+      }
+
+      result.innerText = 'Đang tạo key...';
+
+      try {
+        const res = await fetch('/api/generate-key', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          result.innerText = data.error || 'Có lỗi xảy ra.';
+          return;
+        }
+
+        result.innerText =
+          `Key: ${data.key}\n` +
+          `Hết hạn: ${data.expiresAt}\n` +
+          `TTL: ${data.ttlHours} giờ`;
+      } catch (err) {
+        result.innerText = 'Không kết nối được tới server.';
+      }
+    }
+  </script>
+</body>
+</html>
